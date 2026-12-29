@@ -126,6 +126,10 @@ from comfy.cli_args import args
 import comfy.ops
 ops = comfy.ops.disable_weight_init
 
+if sys.platform == "linux" and model_management.is_nvidia() and hasattr(comfy.ops, "SDPA_PRIORITY_OVERRIDES"):
+    comfy.ops.SDPA_PRIORITY_OVERRIDES.update({d: [comfy.ops.SDPBackend.CUDNN_ATTENTION, comfy.ops.SDPBackend.FLASH_ATTENTION, *comfy.ops.SDPA_BACKEND_PRIORITY[2:]]
+                                         for d in model_management.get_all_torch_devices() if torch.cuda.get_device_capability(d) == (12, 0)})
+
 FORCE_UPCAST_ATTENTION_DTYPE = model_management.force_upcast_attention_dtype()
 
 def get_attn_precision(attn_precision, current_dtype):
